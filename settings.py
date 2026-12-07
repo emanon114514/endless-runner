@@ -1,0 +1,17 @@
+# 窗口与游戏基础配置
+
+# 窗口尺寸
+SCREEN_WIDTH = 800
+SCREEN_HEIGHT = 400
+FPS = 60
+
+# 颜色（RGB）
+BG_COLOR = (30, 30, 40)
+GROUND_COLOR = (90, 90, 110)
+PLAYER_COLOR = (80, 200, 120)
+
+# 地面高度
+GROUND_HEIGHT = 60
+
+# 玩家尺寸
+PLAYER_SIZE = 50

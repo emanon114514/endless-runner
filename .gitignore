@@ -1,0 +1,18 @@
+# Python 虚拟环境
+.venv/
+venv/
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 编辑器/系统垃圾
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 游戏本地存档（后续如添加）
+*.json
+!requirements*.txt
