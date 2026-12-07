@@ -53,7 +53,7 @@ def draw_hud(screen, manager, player):
     # 哈气状态
     if player.is_huffing():
         remain = player.huff // settings.FPS + 1
-        draw_text(screen, f"哈气无敌 {remain} 秒", 24, 600, 16,
+        draw_text(screen, f"{manager.huff_label} {remain} 秒", 24, 600, 16,
                   settings.CAT_HUFF_COLOR)
 
 
@@ -138,6 +138,7 @@ def main():
                         manager.start_game(difficulty)
 
                 elif manager.state == "PLAYING":
+                    manager.register_key(event.key, player)
                     if event.key == pygame.K_LEFT:
                         player.move_lane(-1)
                     elif event.key == pygame.K_RIGHT:

@@ -10,6 +10,16 @@ from fish import Fish
 class GameManager:
     """管理游戏状态、难度、实体生成、碰撞判定与结算统计。"""
 
+    # 彩蛋秘籍按键序列
+    CHEAT_KONAMI = [
+        pygame.K_UP, pygame.K_DOWN, pygame.K_UP, pygame.K_DOWN,
+        pygame.K_LEFT, pygame.K_RIGHT, pygame.K_LEFT, pygame.K_RIGHT,
+        pygame.K_b, pygame.K_a,
+    ]
+    CHEAT_SECRET = [
+        pygame.K_s, pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4,
+    ]
+
     def __init__(self):
         self.state = "MENU"  # MENU / PLAYING / PAUSED / GAMEOVER
         self.difficulty = "普通"
@@ -28,6 +38,11 @@ class GameManager:
         self.spawn_timer = 0
         self.fish_timer = 0
         self.speed = settings.DIFFICULTIES[self.difficulty]["speed"]
+        # 彩蛋秘籍：按键缓冲、是否已用、哈气状态标签
+        self.key_buffer = []
+        self.konami_used = False
+        self.secret_used = False
+        self.huff_label = "哈气无敌"
 
     def start_game(self, difficulty):
         self.difficulty = difficulty
@@ -44,6 +59,27 @@ class GameManager:
 
     def back_to_menu(self):
         self.state = "MENU"
+
+    def _match_sequence(self, sequence):
+        """判断按键缓冲末尾是否匹配给定秘籍序列。"""
+        return (len(self.key_buffer) >= len(sequence)
+                and self.key_buffer[-len(sequence):] == sequence)
+
+    def register_key(self, key, player):
+        """记录一次按键，匹配到秘籍则触发效果；两条秘籍单局各只能触发一次。"""
+        self.key_buffer.append(key)
+        max_len = max(len(self.CHEAT_KONAMI), len(self.CHEAT_SECRET))
+        if len(self.key_buffer) > max_len:
+            self.key_buffer = self.key_buffer[-max_len:]
+
+        if not self.konami_used and self._match_sequence(self.CHEAT_KONAMI):
+            self.lives = settings.CHEAT_LIVES
+            self.konami_used = True
+        elif not self.secret_used and self._match_sequence(self.CHEAT_SECRET):
+            player.huff = settings.HUFF_FRAMES
+            self.huff_count += 1
+            self.huff_label = "卡墙"  # 仅当次哈气显示
+            self.secret_used = True
 
     def _spawn_obstacle(self):
         lane = random.randrange(len(settings.LANE_CENTERS))
@@ -93,6 +129,9 @@ class GameManager:
         for fish in self.fishes:
             if fish.dead or not fish.rect.colliderect(player.rect):
                 continue
+            # 哈气无敌期间不吃小鱼干，不能续杯
+            if player.is_huffing():
+                continue
             fish.dead = True
             self.fish_eaten += 1
             self.fish_pending += 1
@@ -100,6 +139,7 @@ class GameManager:
                 player.huff = settings.HUFF_FRAMES
                 self.huff_count += 1
                 self.fish_pending = 0
+                self.huff_label = "哈气无敌"
 
     def update(self, player, keys):
         if self.state != "PLAYING":

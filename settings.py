@@ -36,6 +36,7 @@ JUMP_SPEED = -14
 # 生命
 MAX_LIVES = 9
 INVINCIBLE_FRAMES = 60  # 受伤后无敌帧（1 秒 @60fps）
+CHEAT_LIVES = 30         # 彩蛋秘籍触发后的生命值
 
 # 小鱼干 / 哈气模式
 FISH_PER_HUFF = 3      # 攒满几条小鱼干触发哈气
