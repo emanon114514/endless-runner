@@ -1,43 +1,201 @@
 import pygame
 
 import settings
+from player import Player
+from game_manager import GameManager
+
+# 字体缓存：避免每帧重复加载
+_font_cache = {}
+
+
+def get_font(size):
+    if size not in _font_cache:
+        _font_cache[size] = pygame.font.SysFont("microsoft yahei", size)
+    return _font_cache[size]
+
+
+def draw_text(screen, text, size, x, y, color=settings.TEXT_COLOR, center=False):
+    surf = get_font(size).render(text, True, color)
+    rect = surf.get_rect()
+    if center:
+        rect.center = (x, y)
+    else:
+        rect.topleft = (x, y)
+    screen.blit(surf, rect)
+
+
+def draw_road(screen):
+    """绘制三条车道的路面与分隔线。"""
+    pygame.draw.rect(
+        screen,
+        settings.ROAD_COLOR,
+        (100, settings.ROAD_TOP, 600,
+         settings.SCREEN_HEIGHT - settings.ROAD_TOP),
+    )
+    # 两条车道分隔线
+    for line_x in (300, 500):
+        pygame.draw.line(
+            screen, settings.LINE_COLOR,
+            (line_x, settings.ROAD_TOP), (line_x, settings.SCREEN_HEIGHT), 3,
+        )
+
+
+def draw_hud(screen, manager, player):
+    # 生命与里程
+    draw_text(screen, f"生命: {manager.lives}", 24, 20, 16)
+    draw_text(screen, f"里程: {int(manager.distance)} 米", 24, 20, 50)
+    # 小鱼干进度
+    draw_text(
+        screen,
+        f"小鱼干 {manager.fish_pending}/{settings.FISH_PER_HUFF}",
+        24, 20, 84,
+    )
+    # 哈气状态
+    if player.is_huffing():
+        remain = player.huff // settings.FPS + 1
+        draw_text(screen, f"哈气无敌 {remain} 秒", 24, 600, 16,
+                  settings.CAT_HUFF_COLOR)
+
+
+def draw_menu(screen, menu_index):
+    draw_text(screen, "猫咪快跑", 56, settings.SCREEN_WIDTH // 2, 140, center=True)
+    draw_text(screen, "三车道无尽跑酷", 26, settings.SCREEN_WIDTH // 2, 200,
+              settings.SUB_TEXT_COLOR, center=True)
+
+    for i, name in enumerate(settings.DIFFICULTY_NAMES):
+        color = settings.CAT_HUFF_COLOR if i == menu_index else settings.TEXT_COLOR
+        draw_text(screen, name, 32, settings.SCREEN_WIDTH // 2, 280 + i * 50,
+                  color, center=True)
+
+    draw_text(screen, "↑↓ 选择难度，回车开始", 22,
+              settings.SCREEN_WIDTH // 2, 470, settings.SUB_TEXT_COLOR, center=True)
+
+
+def draw_paused(screen, pause_index):
+    # 半透明遮罩
+    overlay = pygame.Surface((settings.SCREEN_WIDTH, settings.SCREEN_HEIGHT))
+    overlay.set_alpha(180)
+    overlay.fill(settings.BG_COLOR)
+    screen.blit(overlay, (0, 0))
+
+    draw_text(screen, "已暂停", 44, settings.SCREEN_WIDTH // 2, 150, center=True)
+    options = ["继续游戏", "回到主菜单"]
+    for i, text in enumerate(options):
+        color = settings.CAT_HUFF_COLOR if i == pause_index else settings.TEXT_COLOR
+        draw_text(screen, text, 30, settings.SCREEN_WIDTH // 2, 250 + i * 55,
+                  color, center=True)
+    draw_text(screen, "↑↓ 选择，回车确认", 20,
+              settings.SCREEN_WIDTH // 2, 430, settings.SUB_TEXT_COLOR, center=True)
+
+
+def draw_gameover(screen, manager):
+    draw_text(screen, "本局结束", 44, settings.SCREEN_WIDTH // 2, 90, center=True)
+
+    lines = [
+        f"里程: {int(manager.distance)} 米",
+        f"哈气次数: {manager.huff_count}",
+        f"被大狗嚼: {manager.dog_bitten} 次",
+        f"被货车撞: {manager.truck_hit} 次",
+        f"吃到小鱼干: {manager.fish_eaten} 条",
+    ]
+    for i, line in enumerate(lines):
+        draw_text(screen, line, 28, settings.SCREEN_WIDTH // 2, 170 + i * 48,
+                  center=True)
+
+    draw_text(screen, "回车 返回主菜单", 22,
+              settings.SCREEN_WIDTH // 2, 450, settings.SUB_TEXT_COLOR, center=True)
 
 
 def main():
     pygame.init()
-
     screen = pygame.display.set_mode((settings.SCREEN_WIDTH, settings.SCREEN_HEIGHT))
-    pygame.display.set_caption("Endless Runner")
+    pygame.display.set_caption("猫咪快跑 - 三车道跑酷")
     clock = pygame.time.Clock()
 
-    # 玩家方块：贴在地面上
-    player_rect = pygame.Rect(
-        100,
-        settings.SCREEN_HEIGHT - settings.GROUND_HEIGHT - settings.PLAYER_SIZE,
-        settings.PLAYER_SIZE,
-        settings.PLAYER_SIZE,
-    )
+    manager = GameManager()
+    player = Player()
+    menu_index = 1      # 菜单当前选中的难度
+    pause_index = 0     # 暂停菜单当前选中项
 
     running = True
     while running:
-        # 1. 事件处理
+        keys = pygame.key.get_pressed()
+
+        # ---------- 事件处理 ----------
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
 
-        # 2. 绘制
-        screen.fill(settings.BG_COLOR)
-        # 地面
-        pygame.draw.rect(
-            screen,
-            settings.GROUND_COLOR,
-            (0, settings.SCREEN_HEIGHT - settings.GROUND_HEIGHT,
-             settings.SCREEN_WIDTH, settings.GROUND_HEIGHT),
-        )
-        # 玩家
-        pygame.draw.rect(screen, settings.PLAYER_COLOR, player_rect)
+            elif event.type == pygame.KEYDOWN:
+                if manager.state == "MENU":
+                    if event.key in (pygame.K_UP, pygame.K_LEFT):
+                        menu_index = (menu_index - 1) % len(settings.DIFFICULTY_NAMES)
+                    elif event.key in (pygame.K_DOWN, pygame.K_RIGHT):
+                        menu_index = (menu_index + 1) % len(settings.DIFFICULTY_NAMES)
+                    elif event.key == pygame.K_RETURN:
+                        difficulty = settings.DIFFICULTY_NAMES[menu_index]
+                        player = Player()
+                        manager.start_game(difficulty)
 
-        # 3. 刷新画面并控制帧率
+                elif manager.state == "PLAYING":
+                    if event.key == pygame.K_LEFT:
+                        player.move_lane(-1)
+                    elif event.key == pygame.K_RIGHT:
+                        player.move_lane(1)
+                    elif event.key == pygame.K_UP:
+                        player.jump()
+                    elif event.key in (pygame.K_ESCAPE, pygame.K_p):
+                        manager.pause()
+
+                elif manager.state == "PAUSED":
+                    if event.key in (pygame.K_UP, pygame.K_LEFT):
+                        pause_index = (pause_index - 1) % 2
+                    elif event.key in (pygame.K_DOWN, pygame.K_RIGHT):
+                        pause_index = (pause_index + 1) % 2
+                    elif event.key == pygame.K_RETURN:
+                        if pause_index == 0:
+                            manager.resume()
+                        else:
+                            manager.back_to_menu()
+                    elif event.key in (pygame.K_ESCAPE, pygame.K_p):
+                        manager.resume()
+
+                elif manager.state == "GAMEOVER":
+                    if event.key == pygame.K_RETURN:
+                        manager.back_to_menu()
+
+        # ---------- 逻辑更新 ----------
+        if manager.state == "PLAYING":
+            player.update(keys)
+            manager.update(player, keys)
+
+        # ---------- 绘制 ----------
+        screen.fill(settings.BG_COLOR)
+
+        if manager.state == "MENU":
+            draw_menu(screen, menu_index)
+
+        elif manager.state == "PLAYING":
+            draw_road(screen)
+            for fish in manager.fishes:
+                fish.draw(screen)
+            for obstacle in manager.obstacles:
+                obstacle.draw(screen)
+            player.draw(screen)
+            draw_hud(screen, manager, player)
+
+        elif manager.state == "PAUSED":
+            draw_road(screen)
+            for fish in manager.fishes:
+                fish.draw(screen)
+            for obstacle in manager.obstacles:
+                obstacle.draw(screen)
+            player.draw(screen)
+            draw_paused(screen, pause_index)
+
+        elif manager.state == "GAMEOVER":
+            draw_gameover(screen, manager)
+
         pygame.display.flip()
         clock.tick(settings.FPS)
 
