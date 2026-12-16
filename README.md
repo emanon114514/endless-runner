@@ -113,6 +113,9 @@ pyinstaller --onefile --windowed --name 神喵逃亡 --add-data "assets;assets" 
 ```
 打包产物在 `dist/神喵逃亡.exe`，可直接发给未安装 Python 的 Windows 用户双击运行。
 
+**已打包好的 Windows 版本可在 [Release](https://github.com/emanon114514/endless-runner/releases/tag/v1.0.0) 下载：**
+[ShenMiao-TaoWang-v1.0.0.exe](https://github.com/emanon114514/endless-runner/releases/download/v1.0.0/ShenMiao-TaoWang-v1.0.0.exe)，下载后双击即可运行，无需安装 Python。
+
 ## 项目结构
 ```
 endless-runner/
