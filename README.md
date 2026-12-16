@@ -72,7 +72,7 @@
 ```powershell
 python tests/test_smoke.py
 ```
-通过时输出 `ALL TESTS PASSED`。测试覆盖：障碍 / 小鱼干生成回收、货车碰撞掉命与计数、哈气模式撞飞障碍且不掉命、两条彩蛋秘籍触发与一次性限制、哈气期不吃小鱼干。
+通过时输出 `ALL TESTS PASSED`。测试覆盖：障碍 / 小鱼干生成回收、货车碰撞掉命与计数、哈气模式撞飞障碍且不掉命、两条彩蛋秘籍触发与一次性限制、哈气期不吃小鱼干。本次运行结果记录见 `tests/test_result.txt`。
 
 手动验证：启动游戏后可在主菜单选难度开局；换道、跳跃、匍匐操作正常；撞到对应障碍掉命并在结算界面看到统计；吃满 3 条小鱼干进入 5 秒无敌状态。
 
@@ -117,7 +117,8 @@ endless-runner/
 │   ├── images/        # 角色、障碍、背景贴图
 │   └── audio/         # 背景音乐
 ├── tests/
-│   └── test_smoke.py  # 核心逻辑冒烟测试
+│   ├── test_smoke.py  # 核心逻辑冒烟测试
+│   └── test_result.txt # 测试结果记录
 ├── requirements.txt    # 第三方依赖
 ├── README.md
 └── .gitignore
