@@ -16,3 +16,8 @@ Thumbs.db
 # 游戏本地存档（后续如添加）
 *.json
 !requirements*.txt
+
+# PyInstaller 打包产物
+build/
+dist/
+*.spec

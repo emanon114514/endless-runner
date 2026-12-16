@@ -1,8 +1,8 @@
 # 窗口与游戏基础配置
 
 # 窗口尺寸
-SCREEN_WIDTH = 800
-SCREEN_HEIGHT = 520
+SCREEN_WIDTH = 1000
+SCREEN_HEIGHT = 650
 FPS = 60
 
 # 颜色（RGB）
@@ -18,20 +18,20 @@ TEXT_COLOR = (235, 235, 235)
 SUB_TEXT_COLOR = (170, 174, 186)
 
 # 三车道中心 x 坐标（左 / 中 / 右）
-LANE_CENTERS = [200, 400, 600]
+LANE_CENTERS = [250, 500, 750]
 ROAD_TOP = 60  # 路面顶部 y 坐标
 
 # 玩家贴地时的底边 y 坐标
-PLAYER_Y = SCREEN_HEIGHT - 110
+PLAYER_Y = SCREEN_HEIGHT - 120
 
 # 玩家尺寸
-PLAYER_W = 50
-PLAYER_H = 56
-PLAYER_SLIDE_H = 30  # 匍匐时的高度
+PLAYER_W = 60
+PLAYER_H = 67
+PLAYER_SLIDE_H = 36  # 匍匐时的高度
 
 # 跳跃物理
-GRAVITY = 0.8
-JUMP_SPEED = -14
+GRAVITY = 0.72
+JUMP_SPEED = -14.5
 
 # 生命
 MAX_LIVES = 9
@@ -43,9 +43,9 @@ FISH_PER_HUFF = 3      # 攒满几条小鱼干触发哈气
 HUFF_FRAMES = 300      # 哈气无敌时长（5 秒 @60fps）
 
 # 障碍尺寸
-OBSTACLE_W = 64
-TRUCK_H = 56
-DOG_H = 34
+OBSTACLE_W = 77
+TRUCK_H = 67
+DOG_H = 41
 
 # 三档难度：初始速度(像素/帧)、障碍间隔(帧)、小鱼干间隔(帧)
 DIFFICULTIES = {

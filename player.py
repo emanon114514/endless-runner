@@ -1,6 +1,7 @@
 import pygame
 
 import settings
+import assets
 
 
 class Player:
@@ -33,6 +34,18 @@ class Player:
 
     def is_huffing(self):
         return self.huff > 0
+
+    def _image_name(self):
+        """按当前状态选贴图：哈气 > 受击 > 跳跃 > 爬行 > 正常。"""
+        if self.huff > 0:
+            return "cat_huff.png"
+        if self.invincible > 0:
+            return "cat_hurt.png"
+        if not self.on_ground:
+            return "cat_jump.png"
+        if self.sliding:
+            return "cat_slide.png"
+        return "cat_normal.png"
 
     def update(self, keys):
         # 1. 车道平滑滑动到目标车道中心
@@ -67,8 +80,5 @@ class Player:
         )
 
     def draw(self, screen):
-        # 受伤无敌帧期间闪烁（哈气状态不闪）
-        if self.invincible > 0 and self.huff <= 0 and (self.invincible // 6) % 2 == 0:
-            return
-        color = settings.CAT_HUFF_COLOR if self.huff > 0 else settings.CAT_COLOR
-        pygame.draw.rect(screen, color, self.rect, border_radius=10)
+        img = assets.scale_to_width(assets.load_image(self._image_name()), self.w)
+        screen.blit(img, (self.x - img.get_width() / 2, self.y - img.get_height()))

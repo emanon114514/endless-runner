@@ -1,11 +1,17 @@
+import os
+
 import pygame
 
 import settings
+import assets
 from player import Player
 from game_manager import GameManager
 
 # 字体缓存：避免每帧重复加载
 _font_cache = {}
+
+# 背景音乐路径
+BGM_PATH = os.path.join(assets.AUDIO_DIR, "bgm.mp3")
 
 
 def get_font(size):
@@ -24,20 +30,9 @@ def draw_text(screen, text, size, x, y, color=settings.TEXT_COLOR, center=False)
     screen.blit(surf, rect)
 
 
-def draw_road(screen):
-    """绘制三条车道的路面与分隔线。"""
-    pygame.draw.rect(
-        screen,
-        settings.ROAD_COLOR,
-        (100, settings.ROAD_TOP, 600,
-         settings.SCREEN_HEIGHT - settings.ROAD_TOP),
-    )
-    # 两条车道分隔线
-    for line_x in (300, 500):
-        pygame.draw.line(
-            screen, settings.LINE_COLOR,
-            (line_x, settings.ROAD_TOP), (line_x, settings.SCREEN_HEIGHT), 3,
-        )
+def draw_background(screen, bg_img):
+    """绘制铺满窗口的道路背景。"""
+    screen.blit(bg_img, (0, 0))
 
 
 def draw_hud(screen, manager, player):
@@ -58,7 +53,7 @@ def draw_hud(screen, manager, player):
 
 
 def draw_menu(screen, menu_index):
-    draw_text(screen, "猫咪快跑", 56, settings.SCREEN_WIDTH // 2, 140, center=True)
+    draw_text(screen, "神喵逃亡", 56, settings.SCREEN_WIDTH // 2, 140, center=True)
     draw_text(screen, "三车道无尽跑酷", 26, settings.SCREEN_WIDTH // 2, 200,
               settings.SUB_TEXT_COLOR, center=True)
 
@@ -109,8 +104,18 @@ def draw_gameover(screen, manager):
 def main():
     pygame.init()
     screen = pygame.display.set_mode((settings.SCREEN_WIDTH, settings.SCREEN_HEIGHT))
-    pygame.display.set_caption("猫咪快跑 - 三车道跑酷")
+    pygame.display.set_caption("神喵逃亡 - 三车道跑酷")
     clock = pygame.time.Clock()
+
+    # 音频初始化：加载背景音乐，开局后循环播放
+    pygame.mixer.init()
+    pygame.mixer.music.load(BGM_PATH)
+    muted = False
+
+    bg_img = pygame.transform.smoothscale(
+        assets.load_image("bg.jpg"),
+        (settings.SCREEN_WIDTH, settings.SCREEN_HEIGHT),
+    )
 
     manager = GameManager()
     player = Player()
@@ -136,6 +141,7 @@ def main():
                         difficulty = settings.DIFFICULTY_NAMES[menu_index]
                         player = Player()
                         manager.start_game(difficulty)
+                        pygame.mixer.music.play(-1)
 
                 elif manager.state == "PLAYING":
                     manager.register_key(event.key, player)
@@ -145,6 +151,9 @@ def main():
                         player.move_lane(1)
                     elif event.key == pygame.K_UP:
                         player.jump()
+                    elif event.key == pygame.K_m:
+                        muted = not muted
+                        pygame.mixer.music.set_volume(0 if muted else 1.0)
                     elif event.key in (pygame.K_ESCAPE, pygame.K_p):
                         manager.pause()
 
@@ -170,6 +179,10 @@ def main():
             player.update(keys)
             manager.update(player, keys)
 
+        # 结算或回到主菜单时停止背景音乐
+        if manager.state in ("GAMEOVER", "MENU") and pygame.mixer.music.get_busy():
+            pygame.mixer.music.stop()
+
         # ---------- 绘制 ----------
         screen.fill(settings.BG_COLOR)
 
@@ -177,7 +190,7 @@ def main():
             draw_menu(screen, menu_index)
 
         elif manager.state == "PLAYING":
-            draw_road(screen)
+            draw_background(screen, bg_img)
             for fish in manager.fishes:
                 fish.draw(screen)
             for obstacle in manager.obstacles:
@@ -186,7 +199,7 @@ def main():
             draw_hud(screen, manager, player)
 
         elif manager.state == "PAUSED":
-            draw_road(screen)
+            draw_background(screen, bg_img)
             for fish in manager.fishes:
                 fish.draw(screen)
             for obstacle in manager.obstacles:

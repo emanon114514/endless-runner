@@ -1,6 +1,7 @@
 import pygame
 
 import settings
+import assets
 
 
 class Fish:
@@ -10,7 +11,7 @@ class Fish:
         self.lane = lane
         self.x = settings.LANE_CENTERS[lane]
         self.y = y
-        self.size = 22
+        self.size = settings.PLAYER_W
         self.dead = False
         self.rect = pygame.Rect(0, 0, self.size, self.size)
 
@@ -26,4 +27,6 @@ class Fish:
         )
 
     def draw(self, screen):
-        pygame.draw.ellipse(screen, settings.FISH_COLOR, self.rect)
+        img = assets.scale_to_width(assets.load_image("fish.png"), self.size)
+        rect = img.get_rect(center=(self.x, self.y))
+        screen.blit(img, rect)
