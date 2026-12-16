@@ -48,6 +48,16 @@
 - 两个按键彩蛋秘籍（生命 30 / 卡墙哈气），单局各触发一次
 - 主菜单选难度、暂停菜单（继续 / 回主菜单）、结算界面闭环
 
+## 运行截图
+
+| 主菜单 | 游戏中 |
+|---|---|
+| ![主菜单](docs/screenshots/01_menu.png) | ![游戏中](docs/screenshots/02_playing.png) |
+
+| 哈气无敌 | 结算界面 |
+|---|---|
+| ![哈气无敌](docs/screenshots/03_huff.png) | ![结算界面](docs/screenshots/04_gameover.png) |
+
 ## 运行环境
 - Python 3.13
 - pygame 2.6.1
@@ -72,9 +82,9 @@
 ```powershell
 python tests/test_smoke.py
 ```
-通过时输出 `ALL TESTS PASSED`。测试覆盖：障碍 / 小鱼干生成回收、货车碰撞掉命与计数、哈气模式撞飞障碍且不掉命、两条彩蛋秘籍触发与一次性限制、哈气期不吃小鱼干。本次运行结果记录见 `tests/test_result.txt`。
+通过时输出 `ALL TESTS PASSED`。测试覆盖：障碍 / 小鱼干生成回收、货车碰撞掉命与计数、哈气模式撞飞障碍且不掉命、两条彩蛋秘籍触发与一次性限制、哈气期不吃小鱼干。
 
-手动验证：启动游戏后可在主菜单选难度开局；换道、跳跃、匍匐操作正常；撞到对应障碍掉命并在结算界面看到统计；吃满 3 条小鱼干进入 5 秒无敌状态。
+手动验证：启动游戏后可在主菜单选难度开局；换道、跳跃、匍匐操作正常；撞到对应障碍掉命并在结算界面看到统计；吃满 3 条小鱼干进入 5 秒无敌状态。运行画面见下方「运行截图」。
 
 ## 素材与贴图
 图片资源统一放在 `assets/images/`，`assets.py` 负责加载、缓存与等比缩放，运行时按实体状态切换贴图：
@@ -117,8 +127,9 @@ endless-runner/
 │   ├── images/        # 角色、障碍、背景贴图
 │   └── audio/         # 背景音乐
 ├── tests/
-│   ├── test_smoke.py  # 核心逻辑冒烟测试
-│   └── test_result.txt # 测试结果记录
+│   └── test_smoke.py  # 核心逻辑冒烟测试
+├── docs/
+│   └── screenshots/   # 运行截图
 ├── requirements.txt    # 第三方依赖
 ├── README.md
 └── .gitignore
