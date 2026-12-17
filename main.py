@@ -16,7 +16,15 @@ BGM_PATH = os.path.join(assets.AUDIO_DIR, "bgm.mp3")
 
 def get_font(size):
     if size not in _font_cache:
-        _font_cache[size] = pygame.font.SysFont("microsoft yahei", size)
+        font_path = os.path.join(assets.FONT_DIR, "simhei.ttf")
+        try:
+            if os.path.exists(font_path):
+                # 直接加载打包进包的字体文件，不走系统字体枚举，避免打包后 SysFont 崩溃
+                _font_cache[size] = pygame.font.Font(font_path, size)
+            else:
+                _font_cache[size] = pygame.font.SysFont("microsoft yahei", size)
+        except Exception:
+            _font_cache[size] = pygame.font.Font(None, size)
     return _font_cache[size]
 
 

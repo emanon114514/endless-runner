@@ -11,6 +11,7 @@ else:
 
 IMG_DIR = os.path.join(RESOURCE_DIR, "assets", "images")
 AUDIO_DIR = os.path.join(RESOURCE_DIR, "assets", "audio")
+FONT_DIR = os.path.join(RESOURCE_DIR, "assets", "fonts")
 _cache = {}
 
 
